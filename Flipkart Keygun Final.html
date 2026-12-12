@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flipkart Label Sorter — Private Admin Key Generator (DO NOT UPLOAD TO GITHUB)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
+
+  <div class="max-w-2xl w-full bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-700 pb-4">
+      <div>
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 mb-1.5">
+          PRIVATE SELLER TOOL &bull; DO NOT UPLOAD TO GITHUB
+        </span>
+        <h1 class="text-xl font-extrabold text-white">Flipkart Label Sorter — Key Generator</h1>
+        <p class="text-xs text-slate-400 mt-0.5">ECDSA P-256 Device-Locked License Signer (<code>Flipkartsort.html</code>)</p>
+      </div>
+      <span id="keypair-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+        No Key Pair Loaded
+      </span>
+    </div>
+
+    <!-- Step 1: One-Time Key Pair Setup + Backup Restore -->
+    <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-blue-400">Step 1: Public / Private Key Pair Setup</h2>
+        <div class="flex items-center gap-2">
+          <button id="btn-toggle-restore" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
+            Restore Backup Key
+          </button>
+          <button id="btn-gen-keypair" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+            Generate New Key Pair
+          </button>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        1. Click <strong>Generate New Key Pair</strong> once.<br />
+        2. Copy the <strong>Public Key</strong> and paste it into <code>SELLER_PUBLIC_KEY_JWK</code> inside your GitHub <code>Flipkartsort.html</code>.<br />
+        3. Save your <strong>Private Key</strong> in a safe note (if browser data clears, use <strong>Restore Backup Key</strong>).
+      </p>
+
+      <!-- Restore Private Key Panel -->
+      <div id="restore-box" class="hidden bg-slate-950 border border-slate-700 rounded-xl p-3 space-y-2">
+        <label class="block text-[11px] font-bold text-amber-300">Paste Saved Private Key JSON to Restore:</label>
+        <textarea id="restore-priv-input" rows="2" placeholder='{"crv":"P-256","d":"...","ext":true,"key_ops":["sign"],"kty":"EC","x":"...","y":"..."}' class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 font-mono text-[11px] text-slate-200"></textarea>
+        <button id="btn-do-restore" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold cursor-pointer">
+          Load &amp; Restore Key Pair
+        </button>
+      </div>
+
+      <div id="keypair-box" class="hidden space-y-3 pt-1">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-bold text-emerald-400">1. PUBLIC KEY (Paste into GitHub Flipkartsort.html)</label>
+            <button id="btn-copy-pub" type="button" class="text-[11px] font-semibold text-blue-400 hover:underline cursor-pointer">Copy Public Key</button>
+          </div>
+          <textarea id="pub-key-out" rows="2" readonly class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-[11px] text-emerald-300 select-all"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[11px] font-bold text-rose-400">2. PRIVATE KEY BACKUP (Keep Secret — Save in Safe Note)</label>
+            <button id="btn-copy-priv" type="button" class="text-[11px] font-semibold text-blue-400 hover:underline cursor-pointer">Copy Private Key</button>
+          </div>
+          <textarea id="priv-key-out" rows="2" readonly class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-[11px] text-rose-300 select-all"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Generate Customer License Key -->
+    <div class="space-y-4">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-blue-400">Step 2: Generate Device-Locked Customer Key</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-300">Customer's Device ID *</label>
+          <input id="cust-device-id" type="text" placeholder="e.g. DEV-A1B2-C3D4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-300">Buyer Name (For WhatsApp Msg)</label>
+          <input id="cust-note" type="text" placeholder="e.g. Sharma Traders" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs" />
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-semibold text-slate-300">Subscription Plan</label>
+        <select id="cust-plan-days" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold">
+          <option value="15">15 Days Trial Pack — ₹99</option>
+          <option value="30">30 Days (1 Month Pro) — ₹199</option>
+          <option value="90">90 Days (Quarterly Saver) — ₹499</option>
+          <option value="365" selected>365 Days (1 Year Dhamaka) — ₹999</option>
+          <option value="3650">Lifetime License (10 Years) — ₹2,499</option>
+        </select>
+      </div>
+
+      <p id="keygen-error" class="hidden text-xs font-semibold text-rose-400"></p>
+
+      <button id="btn-sign-license" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-lg cursor-pointer">
+        Sign &amp; Generate Customer License Key
+      </button>
+
+      <!-- Output Box: Raw Key + Ready WhatsApp Message -->
+      <div id="signed-result-box" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-4 space-y-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs font-bold text-emerald-300">1. Customer License Key:</p>
+            <button id="btn-copy-signed" type="button" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+              Copy Key Only
+            </button>
+          </div>
+          <textarea id="signed-key-out" rows="2" readonly class="w-full bg-slate-950 border border-emerald-500/30 rounded-lg p-2 font-mono text-xs text-emerald-200 select-all"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <p class="text-xs font-bold text-blue-300">2. Ready-to-Send WhatsApp Activation Message:</p>
+            <button id="btn-copy-whatsapp" type="button" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+              Copy WhatsApp Msg
+            </button>
+          </div>
+          <textarea id="whatsapp-msg-out" rows="5" readonly class="w-full bg-slate-950 border border-blue-500/30 rounded-lg p-2.5 text-xs text-slate-200 select-all"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Generated Keys History -->
+    <div id="history-section" class="hidden border-t border-slate-700 pt-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recent Keys Issued (Local Log)</h3>
+        <button id="btn-clear-history" type="button" class="text-[11px] text-rose-400 hover:underline cursor-pointer">Clear Log</button>
+      </div>
+      <div id="history-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'flipkart_ecdsa_seller_keypair_v1';
+    const HISTORY_KEY = 'flipkart_ecdsa_issued_history_v1';
+
+    function bufToB64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function copyText(text, btn, defaultLabel) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = defaultLabel; }, 1500);
+    }
+
+    function loadSavedPair() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderKeyPair(pair) {
+      if (!pair) return;
+      document.getElementById('keypair-box').classList.remove('hidden');
+      document.getElementById('pub-key-out').value = JSON.stringify(pair.publicJwk);
+      document.getElementById('priv-key-out').value = JSON.stringify(pair.privateJwk);
+      const badge = document.getElementById('keypair-status-badge');
+      badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      badge.textContent = 'Key Pair Active';
+    }
+
+    function renderHistory() {
+      let items = [];
+      try {
+        items = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch (e) {}
+      const sec = document.getElementById('history-section');
+      const list = document.getElementById('history-list');
+      if (!items.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      list.innerHTML = items.map(it => `
+        <div class="bg-slate-900/90 border border-slate-700 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-white">${it.buyer || 'Customer'}</span>
+            <span class="text-slate-400 font-mono ml-1.5">(${it.devId})</span>
+            <span class="text-emerald-400 ml-1.5">&bull; Till ${it.expiry}</span>
+          </div>
+          <span class="text-[11px] text-slate-500">${it.createdAt}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-gen-keypair').addEventListener('click', async () => {
+      const kp = await crypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        true,
+        ['sign', 'verify']
+      );
+      const publicJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+      const privateJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+      const pair = { publicJwk, privateJwk };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pair));
+      renderKeyPair(pair);
+    });
+
+    document.getElementById('btn-toggle-restore').addEventListener('click', () => {
+      document.getElementById('restore-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-do-restore').addEventListener('click', async () => {
+      const errEl = document.getElementById('keygen-error');
+      errEl.classList.add('hidden');
+      try {
+        const privJwk = JSON.parse(document.getElementById('restore-priv-input').value.trim());
+        if (!privJwk.d || !privJwk.x || !privJwk.y) {
+          throw new Error('Invalid Private Key JSON.');
+        }
+        await crypto.subtle.importKey('jwk', privJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+        const publicJwk = { kty: 'EC', crv: 'P-256', x: privJwk.x, y: privJwk.y, ext: true };
+        const pair = { publicJwk, privateJwk: privJwk };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(pair));
+        renderKeyPair(pair);
+        document.getElementById('restore-box').classList.add('hidden');
+      } catch (e) {
+        errEl.textContent = 'Invalid Private Key JSON. Please paste the exact backup Private Key.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-copy-pub').addEventListener('click', (e) => {
+      copyText(document.getElementById('pub-key-out').value, e.currentTarget, 'Copy Public Key');
+    });
+
+    document.getElementById('btn-copy-priv').addEventListener('click', (e) => {
+      copyText(document.getElementById('priv-key-out').value, e.currentTarget, 'Copy Private Key');
+    });
+
+    document.getElementById('btn-sign-license').addEventListener('click', async () => {
+      const errEl = document.getElementById('keygen-error');
+      errEl.classList.add('hidden');
+
+      let pair = loadSavedPair();
+      if (!pair) {
+        await document.getElementById('btn-gen-keypair').click();
+        pair = loadSavedPair();
+      }
+
+      const devId = document.getElementById('cust-device-id').value.trim().toUpperCase();
+      if (!/^DEV-[A-F0-9]{4}-[A-F0-9]{4}$/.test(devId)) {
+        errEl.textContent = 'Please enter a valid Customer Device ID (Format: DEV-XXXX-XXXX).';
+        errEl.classList.remove('hidden');
+        document.getElementById('cust-device-id').focus();
+        return;
+      }
+
+      const days = Number(document.getElementById('cust-plan-days').value || 365);
+      const buyer = document.getElementById('cust-note').value.trim();
+      const exp = new Date();
+      exp.setDate(exp.getDate() + days);
+      const yyyy = exp.getFullYear();
+      const mm = String(exp.getMonth() + 1).padStart(2, '0');
+      const dd = String(exp.getDate()).padStart(2, '0');
+      const yyyymmdd = `${yyyy}${mm}${dd}`;
+      const formattedExpiry = `${dd}/${mm}/${yyyy}`;
+
+      const payload = `${devId}|${yyyymmdd}`;
+      const privateKey = await crypto.subtle.importKey(
+        'jwk',
+        pair.privateJwk,
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['sign']
+      );
+
+      const sigBuf = await crypto.subtle.sign(
+        { name: 'ECDSA', hash: { name: 'SHA-256' } },
+        privateKey,
+        new TextEncoder().encode(payload)
+      );
+
+      const licenseKey = `FK2-${yyyymmdd}-${bufToB64Url(sigBuf)}`;
+      document.getElementById('signed-key-out').value = licenseKey;
+
+      const greeting = buyer ? `Namaste *${buyer}* Ji! 🙏` : `Namaste! 🙏`;
+      const waMsg = `${greeting}\nAapka *Flipkart Label Sorter* license activate karne ke liye ready hai!\n\n*Device ID:* ${devId}\n*Valid Till:* ${formattedExpiry}\n\n*Your License Key:*\n${licenseKey}\n\nWebsite khol kar yeh key paste karein aur *Verify & Unlock Tool* par click karein.`;
+      document.getElementById('whatsapp-msg-out').value = waMsg;
+
+      document.getElementById('signed-result-box').classList.remove('hidden');
+
+      try {
+        const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        hist.unshift({
+          buyer,
+          devId,
+          expiry: formattedExpiry,
+          createdAt: new Date().toLocaleDateString()
+        });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(hist.slice(0, 30)));
+        renderHistory();
+      } catch (e) {}
+    });
+
+    document.getElementById('btn-copy-signed').addEventListener('click', (e) => {
+      copyText(document.getElementById('signed-key-out').value, e.currentTarget, 'Copy Key Only');
+    });
+
+    document.getElementById('btn-copy-whatsapp').addEventListener('click', (e) => {
+      copyText(document.getElementById('whatsapp-msg-out').value, e.currentTarget, 'Copy WhatsApp Msg');
+    });
+
+    document.getElementById('btn-clear-history').addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    });
+
+    const existing = loadSavedPair();
+    if (existing) renderKeyPair(existing);
+    renderHistory();
+  </script>
+</body>
+</html>

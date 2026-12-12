@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meesho Label Sorter — Admin Key Generator (Seller Only)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
+
+  <div class="max-w-lg w-full bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+      <div>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          SELLER ADMIN ONLY
+        </span>
+        <h1 class="text-xl font-extrabold text-white mt-1.5">License Key Generator</h1>
+        <p class="text-xs text-slate-400">Generates Device-Locked Keys with Auto-Expiry</p>
+      </div>
+    </div>
+
+    <!-- Step 1: Customer Device ID -->
+    <div class="space-y-1.5">
+      <label for="customer-dev-id" class="block text-xs font-bold text-slate-300">
+        1. Customer Device ID
+      </label>
+      <input id="customer-dev-id" type="text" placeholder="DEV-A1B2-C3D4" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 font-mono text-sm uppercase text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    </div>
+
+    <!-- Step 2: Subscription Duration / Expiry Date -->
+    <div class="space-y-2">
+      <label class="block text-xs font-bold text-slate-300">
+        2. Select Subscription Validity
+      </label>
+      <div class="grid grid-cols-4 gap-2">
+        <button type="button" data-days="30" class="preset-btn py-2 px-2 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-semibold transition cursor-pointer">1 Month</button>
+        <button type="button" data-days="90" class="preset-btn py-2 px-2 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-semibold transition cursor-pointer">3 Months</button>
+        <button type="button" data-days="180" class="preset-btn py-2 px-2 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-semibold transition cursor-pointer">6 Months</button>
+        <button type="button" data-days="365" class="preset-btn py-2 px-2 rounded-lg bg-slate-700 hover:bg-indigo-600 text-xs font-semibold transition cursor-pointer">1 Year</button>
+      </div>
+      <div class="pt-1">
+        <label for="expiry-date" class="block text-[11px] text-slate-400 mb-1">Or Pick Exact Expiry Date:</label>
+        <input id="expiry-date" type="date" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+    </div>
+
+    <!-- Step 3: Private Signing Key (Auto-paired with your tool's Public Key) -->
+    <div class="space-y-1.5">
+      <label for="private-jwk" class="block text-xs font-bold text-slate-300">
+        3. Seller Private Signing Key (JWK)
+      </label>
+      <textarea id="private-jwk" rows="3" placeholder='Paste your ECDSA P-256 Private JWK here (must include "d" parameter)...' class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-600 font-mono text-[11px] text-emerald-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      <div class="flex items-center justify-between text-[11px] text-slate-400">
+        <span>Need a new keypair?</span>
+        <button type="button" id="btn-gen-keypair" class="text-indigo-400 hover:text-indigo-300 font-semibold underline cursor-pointer">
+          Generate New Keypair (Public + Private)
+        </button>
+      </div>
+    </div>
+
+    <!-- Generate Key Button -->
+    <button type="button" id="btn-generate-license" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-900/40 transition cursor-pointer">
+      Generate License Key
+    </button>
+
+    <!-- Generated License Output -->
+    <div id="output-box" class="hidden bg-slate-900 border border-emerald-500/40 rounded-xl p-4 space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-emerald-400">✅ Ready to Send to Customer:</span>
+        <button type="button" id="btn-copy-key" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer">
+          Copy Key
+        </button>
+      </div>
+      <textarea id="generated-key-text" readonly rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 font-mono text-xs text-white select-all"></textarea>
+      <p id="expiry-summary" class="text-[11px] text-slate-400"></p>
+    </div>
+
+    <!-- New Keypair Output (if user generates fresh keys) -->
+    <div id="new-keypair-box" class="hidden bg-slate-900 border border-amber-500/40 rounded-xl p-4 space-y-2 text-[11px]">
+      <p class="font-bold text-amber-300">⚠️ Paste this Public Key into `SELLER_PUBLIC_KEY_JWK` in Main HTML:</p>
+      <textarea id="new-public-jwk" readonly rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 font-mono text-amber-200 select-all"></textarea>
+    </div>
+  </div>
+
+  <script>
+    const expiryInput = document.getElementById('expiry-date');
+    const privateJwkInput = document.getElementById('private-jwk');
+
+    // Default expiry = +30 days
+    function setDaysFromToday(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(days));
+      expiryInput.value = d.toISOString().slice(0, 10);
+    }
+    setDaysFromToday(30);
+
+    // Load saved private key from admin browser storage
+    try {
+      const savedPriv = localStorage.getItem('meesho_admin_private_jwk');
+      if (savedPriv) privateJwkInput.value = savedPriv;
+    } catch (e) {}
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setDaysFromToday(btn.getAttribute('data-days')));
+    });
+
+    function bufToB64Url(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    // Generate fresh ECDSA P-256 Keypair if needed
+    document.getElementById('btn-gen-keypair').addEventListener('click', async () => {
+      const keyPair = await crypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        true,
+        ['sign', 'verify']
+      );
+      const privJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+      const pubJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+
+      const privStr = JSON.stringify(privJwk);
+      privateJwkInput.value = privStr;
+      try { localStorage.setItem('meesho_admin_private_jwk', privStr); } catch (e) {}
+
+      document.getElementById('new-public-jwk').value = JSON.stringify(pubJwk);
+      document.getElementById('new-keypair-box').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-generate-license').addEventListener('click', async () => {
+      const devId = document.getElementById('customer-dev-id').value.trim().toUpperCase();
+      const dateVal = expiryInput.value;
+      const privRaw = privateJwkInput.value.trim();
+
+      if (!/^DEV-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(devId)) {
+        alert('Please enter a valid Customer Device ID (e.g. DEV-A1B2-C3D4)');
+        return;
+      }
+      if (!dateVal) {
+        alert('Please select an Expiry Date.');
+        return;
+      }
+      if (!privRaw) {
+        alert('Please paste your Private JWK Key (or click "Generate New Keypair").');
+        return;
+      }
+
+      try {
+        const jwkObj = JSON.parse(privRaw);
+        localStorage.setItem('meesho_admin_private_jwk', privRaw);
+
+        const privateKey = await crypto.subtle.importKey(
+          'jwk',
+          jwkObj,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['sign']
+        );
+
+        const expiryStr = dateVal.replace(/-/g, ''); // YYYYMMDD
+        const payload = `${devId}|${expiryStr}`;
+        const sigBuf = await crypto.subtle.sign(
+          { name: 'ECDSA', hash: { name: 'SHA-256' } },
+          privateKey,
+          new TextEncoder().encode(payload)
+        );
+
+        const licenseKey = `MSH2-${expiryStr}-${bufToB64Url(sigBuf)}`;
+        document.getElementById('generated-key-text').value = licenseKey;
+        document.getElementById('expiry-summary').textContent = `Locked to ${devId} • Auto-locks after ${dateVal} 11:59 PM`;
+        document.getElementById('output-box').classList.remove('hidden');
+      } catch (err) {
+        alert('Error generating key: Check that your Private JWK JSON is valid and contains the "d" field.');
+      }
+    });
+
+    document.getElementById('btn-copy-key').addEventListener('click', (e) => {
+      const box = document.getElementById('generated-key-text');
+      box.select();
+      document.execCommand('copy');
+      e.target.textContent = 'Copied!';
+      setTimeout(() => { e.target.textContent = 'Copy Key'; }, 1500);
+    });
+  </script>
+</body>
+</html>
